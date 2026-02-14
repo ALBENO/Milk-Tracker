@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0f172a" />
+<link rel="icon" type="image/png" href="Favicon.png">
+<title>Milk Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card2: #253347;
+    --accent: #38bdf8;
+    --accent2: #7dd3fc;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --danger: #f87171;
+    --success: #4ade80;
+    --border: #334155;
+    --pdf: #a78bfa;
+    --pdf2: #c4b5fd;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(56,189,248,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(125,211,252,0.05) 0%, transparent 50%);
+  }
+
+  .container { max-width: 480px; margin: 0 auto; }
+
+  /* ── HEADER ── */
+  .header { text-align: center; margin-bottom: 28px; }
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.8rem;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(56,189,248,0.3); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon { font-size: 1.1rem; }
+
+  /* ── INPUTS ── */
+  .input-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .input-row label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 500;
+  }
+  .input-row input, .input-row select {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  .input-row input:focus, .input-row select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.15);
+  }
+  .input-row input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #0369a1);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(2,132,199,0.3);
+  }
+  .btn-primary:hover { box-shadow: 0 4px 20px rgba(2,132,199,0.45); }
+  .btn-danger {
+    background: rgba(248,113,113,0.12);
+    color: var(--danger);
+    border: 1px solid rgba(248,113,113,0.25);
+  }
+  .btn-danger:hover { background: rgba(248,113,113,0.2); }
+
+  /* ── PDF BUTTON ── */
+  .btn-pdf {
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(124,58,237,0.3);
+  }
+  .btn-pdf:hover { box-shadow: 0 4px 20px rgba(124,58,237,0.45); }
+
+  /* ── BUTTON ROW ── */
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  /* ── LOG TABLE ── */
+  .log-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    padding: 0 4px 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 6px;
+  }
+  .log-header span {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    font-weight: 500;
+  }
+  .log-item {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 4px;
+    border-bottom: 1px solid rgba(51,65,85,0.5);
+    animation: fadeIn 0.25s ease;
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-item .date { font-size: 0.82rem; color: var(--muted); }
+  .log-item .qty {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    color: var(--accent2);
+  }
+  .log-item .del-btn {
+    background: none; border: none; color: var(--danger);
+    cursor: pointer; font-size: 1rem; opacity: 0.5;
+    transition: opacity 0.2s;
+    padding: 2px 6px; border-radius: 6px;
+  }
+  .log-item .del-btn:hover { opacity: 1; background: rgba(248,113,113,0.1); }
+  .empty-log { color: var(--muted); font-size: 0.82rem; text-align: center; padding: 14px 0; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── SUMMARY ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .summary-box {
+    background: var(--card2);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .summary-box .s-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .summary-box .s-value { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.25rem; color: var(--accent); }
+  .summary-box .s-unit { font-size: 0.72rem; color: var(--muted); }
+
+  /* ── COST RESULT ── */
+  .cost-result {
+    background: linear-gradient(135deg, rgba(74,222,128,0.1), rgba(56,189,248,0.08));
+    border: 1px solid rgba(74,222,128,0.25);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+    margin-top: 14px;
+    display: none;
+  }
+  .cost-result.show { display: block; animation: fadeIn 0.3s ease; }
+  .cost-result .cr-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .cost-result .cr-value { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2rem; color: var(--success); }
+  .cost-result .cr-breakdown { font-size: 0.76rem; color: var(--muted); margin-top: 6px; line-height: 1.7; }
+  .cost-result .cr-breakdown strong { color: var(--text); }
+
+  /* ── PDF EXPORT BANNER ── */
+  .pdf-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(124,58,237,0.1);
+    border: 1px solid rgba(124,58,237,0.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 14px;
+    font-size: 0.78rem;
+    color: var(--pdf2);
+  }
+  .pdf-note span { font-size: 1rem; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); padding: 10px 20px; border-radius: 10px;
+    font-size: 0.82rem; transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+    z-index: 100; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── INSTALL BANNER ── */
+  .install-banner {
+    background: linear-gradient(135deg, #1e3a5f, #1a2e4a);
+    border: 1px solid rgba(56,189,248,0.25);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .install-banner.show { display: flex; align-items: center; gap: 12px; }
+  .install-banner .ib-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .install-banner .ib-text { flex: 1; }
+  .install-banner .ib-text strong { display: block; font-family: 'Syne', sans-serif; font-size: 0.85rem; margin-bottom: 2px; }
+  .install-banner .ib-text span { font-size: 0.75rem; color: var(--muted); }
+  .install-banner .btn { width: auto; padding: 8px 16px; font-size: 0.78rem; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- jsPDF library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<div class="container">
+
+  <!-- Install Banner (PWA) -->
+  <div class="install-banner" id="installBanner">
+    <div class="ib-icon">📱</div>
+    <div class="ib-text">
+      <strong>Add to Home Screen</strong>
+      <span>Install this app on your phone for quick access</span>
+    </div>
+    <button class="btn btn-primary" id="installBtn" style="width:auto;padding:8px 16px;font-size:0.78rem;">Install</button>
+  </div>
+
+  <div class="header">
+    <h1>💧 Milk Tracker</h1>
+    <p>Log daily intake · Calculate monthly cost</p>
+  </div>
+
+  <!-- ── LOG ENTRY ── -->
+  <div class="card">
+    <div class="card-title"><span class="icon">📝</span> Log Today's Intake</div>
+    <div class="input-row">
+      <label>Quantity (in Litres)</label>
+      <input type="number" id="qtyInput" placeholder="e.g. 2.5" min="0" step="0.1" />
+    </div>
+    <div class="input-row">
+      <label>Date</label>
+      <input type="date" id="dateInput" />
+    </div>
+    <button class="btn btn-primary" onclick="addEntry()">+ Add Entry</button>
+  </div>
+
+  <!-- ── LOG LIST ── -->
+  <div class="card">
+    <div class="card-title"><span class="icon">📊</span> This Month's Log</div>
+    <div class="log-header">
+      <span>Date</span>
+      <span>Litres</span>
+      <span></span>
+    </div>
+    <div id="logList"><div class="empty-log">No entries yet. Start logging above!</div></div>
+
+    <!-- Summary -->
+    <div class="summary-grid" style="margin-top:16px;">
+      <div class="summary-box">
+        <div class="s-label">Total Days</div>
+        <div class="s-value" id="totalDays">0</div>
+      </div>
+      <div class="summary-box">
+        <div class="s-label">Total Litres</div>
+        <div class="s-value" id="totalLitres">0</div>
+        <div class="s-unit">litres</div>
+      </div>
+    </div>
+
+    <!-- Export Log Only Button -->
+    <button class="btn btn-pdf" onclick="exportLogPDF()" style="margin-top:4px;">
+      📄 Export Monthly Log as PDF
+    </button>
+  </div>
+
+  <!-- ── CALCULATE COST ── -->
+  <div class="card">
+    <div class="card-title"><span class="icon">💰</span> Calculate Monthly Cost</div>
+    <div class="input-row">
+      <label>Cost per Litre (₹)</label>
+      <input type="number" id="costInput" placeholder="e.g. 25" min="0" step="0.01" />
+    </div>
+    <button class="btn btn-primary" onclick="calculateCost()">Calculate Total Cost</button>
+
+    <div class="cost-result" id="costResult">
+      <div class="cr-label">Total Monthly Cost</div>
+      <div class="cr-value" id="costValue">₹0</div>
+      <div class="cr-breakdown" id="costBreakdown"></div>
+    </div>
+
+    <!-- Export buttons shown after cost calculated -->
+    <div id="pdfExportArea" style="display:none; margin-top:14px;">
+      <div class="btn-row">
+        <button class="btn btn-pdf" onclick="exportCostPDF()">📄 Export Cost Summary</button>
+        <button class="btn btn-pdf" onclick="exportFullPDF()">📋 Export Full Report</button>
+      </div>
+      <div class="pdf-note">
+        <span>💡</span>
+        <span><strong>Full Report</strong> includes the log table + cost summary in one PDF.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset -->
+  <button class="btn btn-danger" onclick="resetAll()" style="margin-top:4px;">🗑️ Clear All Entries</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ──────────────── DATA STORE ────────────────
+let entries = JSON.parse(localStorage.getItem('liquidEntries') || '[]');
+let lastCostPerLitre = 0;
+
+// ──────────────── INIT ────────────────
+document.getElementById('dateInput').valueAsDate = new Date();
+render();
+
+// ──────────────── ADD ENTRY ────────────────
+function addEntry() {
+  const qty = parseFloat(document.getElementById('qtyInput').value);
+  const date = document.getElementById('dateInput').value;
+
+  if (!qty || qty <= 0) return showToast('⚠️ Please enter a valid quantity');
+  if (!date) return showToast('⚠️ Please select a date');
+
+  if (entries.find(e => e.date === date)) return showToast('⚠️ An entry for this date already exists');
+
+  entries.push({ date, qty });
+  entries.sort((a, b) => a.date.localeCompare(b.date));
+  save();
+  render();
+  document.getElementById('qtyInput').value = '';
+  showToast('✅ Entry added successfully');
+}
+
+// ──────────────── DELETE ENTRY ────────────────
+function deleteEntry(date) {
+  entries = entries.filter(e => e.date !== date);
+  save();
+  render();
+  showToast('🗑️ Entry removed');
+}
+
+// ──────────────── CALCULATE COST ────────────────
+function calculateCost() {
+  const costPerLitre = parseFloat(document.getElementById('costInput').value);
+  if (!costPerLitre || costPerLitre <= 0) return showToast('⚠️ Enter a valid cost per litre');
+  if (entries.length === 0) return showToast('⚠️ No entries to calculate');
+
+  lastCostPerLitre = costPerLitre;
+
+  const totalDays = entries.length;
+  const totalLitres = entries.reduce((sum, e) => sum + e.qty, 0);
+  const totalCost = costPerLitre * totalLitres;
+
+  document.getElementById('costValue').textContent = 'Rs.' + totalCost.toFixed(2);
+  document.getElementById('costBreakdown').innerHTML =
+    `<strong>Cost/Litre:</strong> Rs.${costPerLitre.toFixed(2)}<br>` +
+    `<strong>Days Logged:</strong> ${totalDays}<br>` +
+    `<strong>Total Litres:</strong> ${totalLitres.toFixed(2)} L<br>` +
+    `<strong>Formula:</strong> Rs.${costPerLitre.toFixed(2)} x ${totalLitres.toFixed(2)} L = <strong style="color:var(--success)">Rs.${totalCost.toFixed(2)}</strong>`;
+
+  document.getElementById('costResult').classList.add('show');
+  document.getElementById('pdfExportArea').style.display = 'block';
+  showToast('💰 Cost calculated!');
+}
+
+// ──────────────── RESET ALL ────────────────
+function resetAll() {
+  if (entries.length === 0) return showToast('Nothing to clear');
+  entries = [];
+  lastCostPerLitre = 0;
+  save();
+  render();
+  document.getElementById('costResult').classList.remove('show');
+  document.getElementById('pdfExportArea').style.display = 'none';
+  showToast('🗑️ All entries cleared');
+}
+
+// ──────────────── RENDER ────────────────
+function render() {
+  const list = document.getElementById('logList');
+  if (entries.length === 0) {
+    list.innerHTML = '<div class="empty-log">No entries yet. Start logging above!</div>';
+  } else {
+    list.innerHTML = entries.map(e =>
+      `<div class="log-item">
+        <span class="date">${formatDate(e.date)}</span>
+        <span class="qty">${e.qty} L</span>
+        <button class="del-btn" onclick="deleteEntry('${e.date}')">✕</button>
+      </div>`
+    ).join('');
+  }
+
+  const totalDays = entries.length;
+  const totalLitres = entries.reduce((sum, e) => sum + e.qty, 0);
+  document.getElementById('totalDays').textContent = totalDays;
+  document.getElementById('totalLitres').textContent = totalLitres.toFixed(1);
+}
+
+// ──────────────── PDF HELPERS ────────────────
+function getPDFBase() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+  // Header bar
+  doc.setFillColor(15, 23, 42);
+  doc.rect(0, 0, 210, 297, 'F');
+
+  // Title
+  doc.setFontSize(22);
+  doc.setTextColor(56, 189, 248);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Milk Tracker Report', 14, 22);
+
+  // Generated date
+  const now = new Date();
+  const genDate = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  doc.setFontSize(9);
+  doc.setTextColor(148, 163, 184);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Generated on: ' + genDate, 14, 30);
+
+  // Divider
+  doc.setDrawColor(56, 189, 248);
+  doc.setLineWidth(0.4);
+  doc.line(14, 34, 196, 34);
+
+  return doc;
+}
+
+function addLogTable(doc, startY) {
+  const totalLitres = entries.reduce((sum, e) => sum + e.qty, 0);
+
+  doc.setFontSize(12);
+  doc.setTextColor(125, 211, 252);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Monthly Log', 14, startY);
+
+  doc.autoTable({
+    startY: startY + 6,
+    head: [['#', 'Date', 'Quantity (Litres)']],
+    body: entries.map((e, i) => [
+      i + 1,
+      formatDate(e.date),
+      e.qty.toFixed(2) + ' L'
+    ]),
+    foot: [['', 'TOTAL', totalLitres.toFixed(2) + ' L']],
+    theme: 'grid',
+    headStyles: {
+      fillColor: [2, 132, 199],
+      textColor: [255, 255, 255],
+      fontStyle: 'bold',
+      fontSize: 10
+    },
+    footStyles: {
+      fillColor: [30, 58, 95],
+      textColor: [56, 189, 248],
+      fontStyle: 'bold',
+      fontSize: 10
+    },
+    bodyStyles: {
+      fillColor: [30, 41, 59],
+      textColor: [241, 245, 249],
+      fontSize: 9
+    },
+    alternateRowStyles: { fillColor: [37, 51, 71] },
+    columnStyles: {
+      0: { cellWidth: 12, halign: 'center' },
+      1: { cellWidth: 90 },
+      2: { cellWidth: 60, halign: 'right' }
+    },
+    margin: { left: 14, right: 14 },
+    showFoot: 'lastPage'
+  });
+
+  return doc.lastAutoTable.finalY;
+}
+
+function addCostSummary(doc, startY) {
+  const totalLitres = entries.reduce((sum, e) => sum + e.qty, 0);
+  const totalCost = lastCostPerLitre * totalLitres;
+
+  startY += 10;
+
+  doc.setFontSize(12);
+  doc.setTextColor(125, 211, 252);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Cost Summary', 14, startY);
+
+  startY += 8;
+
+  // Summary box background
+  doc.setFillColor(30, 41, 59);
+  doc.setDrawColor(74, 222, 128);
+  doc.setLineWidth(0.5);
+  doc.roundedRect(14, startY, 182, 52, 3, 3, 'FD');
+
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  const left = 22;
+  const right = 180;
+  const lineH = 10;
+
+  const rows = [
+    ['Cost per Litre', 'Rs.' + lastCostPerLitre.toFixed(2)],
+    ['Total Days Logged', entries.length + ' days'],
+    ['Total Litres Consumed', totalLitres.toFixed(2) + ' L'],
+    ['Total Monthly Cost', 'Rs.' + totalCost.toFixed(2)],
+  ];
+
+  rows.forEach((row, i) => {
+    const y = startY + 10 + i * lineH;
+    doc.setTextColor(148, 163, 184);
+    doc.setFont('helvetica', 'normal');
+    doc.text(row[0], left, y);
+
+    // Last row is highlighted
+    if (i === rows.length - 1) {
+      doc.setTextColor(74, 222, 128);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+    } else {
+      doc.setTextColor(241, 245, 249);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+    }
+    doc.text(row[1], right, y, { align: 'right' });
+  });
+
+  return startY + 60;
+}
+
+function addFooter(doc) {
+  doc.setFontSize(8);
+  doc.setTextColor(71, 85, 105);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Milk Tracker App', 14, 290);
+  doc.text('Page 1', 196, 290, { align: 'right' });
+}
+
+// ──────────────── EXPORT: LOG ONLY ────────────────
+function exportLogPDF() {
+  if (entries.length === 0) return showToast('⚠️ No entries to export');
+
+  const doc = getPDFBase();
+  addLogTable(doc, 42);
+  addFooter(doc);
+
+  const month = new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }).replace(' ', '-');
+  doc.save('Milk-Log-' + month + '.pdf');
+  showToast('📄 Log exported as PDF!');
+}
+
+// ──────────────── EXPORT: COST ONLY ────────────────
+function exportCostPDF() {
+  if (!lastCostPerLitre) return showToast('⚠️ Please calculate cost first');
+
+  const doc = getPDFBase();
+  addCostSummary(doc, 42);
+  addFooter(doc);
+
+  const month = new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }).replace(' ', '-');
+  doc.save('Milk-Cost-' + month + '.pdf');
+  showToast('📄 Cost summary exported as PDF!');
+}
+
+// ──────────────── EXPORT: FULL REPORT ────────────────
+function exportFullPDF() {
+  if (entries.length === 0) return showToast('⚠️ No entries to export');
+  if (!lastCostPerLitre) return showToast('⚠️ Please calculate cost first');
+
+  const doc = getPDFBase();
+  const logEndY = addLogTable(doc, 42);
+  addCostSummary(doc, logEndY);
+  addFooter(doc);
+
+  const month = new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }).replace(' ', '-');
+  doc.save('Milk-Full-Report-' + month + '.pdf');
+  showToast('📋 Full report exported as PDF!');
+}
+
+// ──────────────── HELPERS ────────────────
+function save() { localStorage.setItem('liquidEntries', JSON.stringify(entries)); }
+
+function formatDate(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ──────────────── PWA INSTALL PROMPT ────────────────
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.add('show');
+});
+document.getElementById('installBtn').addEventListener('click', () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      document.getElementById('installBanner').classList.remove('show');
+      deferredPrompt = null;
+    });
+  }
+});
+</script>
+</body>
+</html>
